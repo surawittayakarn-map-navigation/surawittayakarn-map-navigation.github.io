@@ -583,7 +583,7 @@
             hm: [1140, 630], h4: [1085, 630], h3: [960, 630], h25: [850, 631], h2: [780, 632], h1: [660, 630], w1: [560, 598],
             fd: [960, 668], f0: [776, 705], f1: [776, 770], f2: [776, 880], s2: [776, 1000], s0: [490, 1000], s1: [530, 1000], s3: [950, 1000], s4: [1100, 1000],
             v1: [1075, 560], v15: [1062, 490], v2: [1070, 440], v3: [1020, 438],
-            l2: [660, 520], l3: [680, 440], l4: [685, 330], p1: [880, 442],
+            l2: [660, 520], l3: [680, 440], l4: [685, 330], p1: [880, 442], hb: [935, 360],
             t1: [1380, 395], t2: [1552, 395], a1: [1380, 455], a2: [1552, 455],
             b1: [1380, 692], b2: [1545, 705], c1: [1370, 840], c2: [1530, 845], d1: [1320, 935], d2: [1520, 935], k1: [1400, 1035], k2: [1590, 1035]
          };
@@ -610,7 +610,7 @@
             { id: 'b6', name: 'อาคาร 84 ปี', cat: 'อาคาร', r: [[1248, 865, 1400, 925]], c: '#c3d2e2', solar: 1, door: [1320, 927], node: 'd1' },
             { id: 'b7', name: 'อาคาร 5', cat: 'อาคาร', r: [[1237, 945, 1570, 1010]], c: '#9aa3aa', solar: 1, door: [1400, 1012], node: 'k1' },
             { id: 'b8', name: 'โรงจอดรถ', cat: 'อาคาร', r: [[1285, 1057, 1600, 1125]], c: '#a3b58f', door: [1420, 1055], node: 'k1' },
-            { id: 'b9', name: 'หอประชุมรวมน้ำใจ', cat: 'อาคาร', r: [[935, 315, 1110, 422]], c: '#e9eef3', door: [1020, 424], node: 'v3' },
+            { id: 'b9', name: 'หอประชุมรวมน้ำใจ', cat: 'อาคาร', r: [[935, 315, 1110, 422]], c: '#e9eef3', door: [1020, 424], node: 'v3', extra: ['hb'], sink: 1 },
             { id: 'b10', name: 'อาคาร 1', cat: 'อาคาร', r: [[682, 450, 1025, 525]], c: '#b9675b', door: [1030, 490], node: 'v15' },
             { id: 'b11', name: 'อาคาร 7', cat: 'อาคาร', r: [[665, 528, 1040, 605]], c: '#3f80c4', door: [850, 608], node: 'h25' },
             { id: 'b12', name: 'หอประชุมศรีสุระ', cat: 'อาคาร', r: [[1095, 450, 1178, 615]], c: '#a9c6dc', door: [1136, 618], node: 'hm' },
@@ -626,7 +626,7 @@
             { id: 'b23', name: 'อาคาร 100 ปี', cat: 'อาคาร', r: [[412, 895, 485, 1028]], c: '#8d5c45', door: [488, 1000], node: 's0' },
             { id: 'b24', name: 'อาคาร ดนตรี', cat: 'อาคาร', r: [[522, 1018, 580, 1088]], c: '#9db7dc', door: [550, 1016], node: 's1' },
             { id: 'b25', name: 'sura stadium', cat: 'อาคาร', r: [[920, 945, 985, 990]], c: '#d98a5c', door: [950, 994], node: 's3' },
-            { id: 'b26', name: 'อาคาร มารยาทไทย', cat: 'อาคาร', info: 'อยู่กลางสระน้ำ ข้างหอประชุมรวมน้ำใจ เดินเข้าทางสะพาน', r: [[848, 328, 908, 382]], c: '#8fc0c8', door: [878, 384], node: 'p1' },
+            { id: 'b26', name: 'อาคาร มารยาทไทย', cat: 'อาคาร', info: 'อยู่กลางสระน้ำ มีสะพาน 2 ทาง: ทางใต้ไปฝั่งอาคาร 1 และทางตะวันออกไปหอประชุมรวมน้ำใจ', r: [[848, 328, 908, 382]], c: '#8fc0c8', door: [878, 355], node: 'p1', extra: ['hb'], fs: 9 },
             { id: 'field', name: 'สนามฟุตบอล', cat: 'สถานที่', info: 'สนามกลางโรงเรียน', r: [[778, 668, 1145, 958]], c: 'field', door: [960, 668], node: 'fd' },
             { id: 'park1', name: 'ลานจอดรถ (หน้าอาคาร 2)', cat: 'สถานที่', r: [[1290, 436, 1500, 458]], c: 'park', door: [1395, 455], node: 'a1' },
             { id: 'park2', name: 'ลานจอดรถ (หน้าอาคาร 11)', cat: 'สถานที่', r: [[700, 610, 1060, 622]], c: 'park', door: [880, 622], node: 'h25' }
@@ -653,7 +653,8 @@
          const nodes = { ...N }, adj = {};
          const link = (a, b) => { const w = d2(nodes[a], nodes[b]); (adj[a] ??= []).push([b, w]); (adj[b] ??= []).push([a, w]) };
          E.forEach(([a, b]) => link(a, b));
-         P.forEach(p => { if (p.door) { nodes['d:' + p.id] = p.door; link('d:' + p.id, p.node); p.key = 'd:' + p.id } else p.key = p.node });
+         // sink: อาคารที่มีหลายทางเข้า ใช้เป็นจุดเริ่ม/ปลายทางได้ แต่ห้ามเดินทะลุ
+         P.forEach(p => { if (p.door) { const id = (p.sink ? 'k:' : 'd:') + p.id; nodes[id] = p.door; link(id, p.node); (p.extra || []).forEach(n => link(id, n)); p.key = id } else p.key = p.node });
 
          function dijkstra(g, s, t) {
             const dist = { [s]: 0 }, prev = {}, done = new Set();
@@ -663,6 +664,7 @@
                if (u === null) return null;
                if (u === t) break;
                done.add(u);
+               if (u !== s && u.startsWith('k:')) continue;
                for (const [v, w] of g[u] || []) { const nd = best + w; if (nd < (dist[v] ?? Infinity)) { dist[v] = nd; prev[v] = u } }
             }
             const path = [t]; while (path[0] !== s) path.unshift(prev[path[0]]);
@@ -696,7 +698,7 @@
             const main = MAIN.includes(a) && MAIN.includes(b);
             el('line', { x1: N[a][0], y1: N[a][1], x2: N[b][0], y2: N[b][1], stroke: 'var(--walk)', 'stroke-width': main ? 22 : 12, 'stroke-linecap': 'round' }, pg)
          });
-         P.forEach(p => { if (p.door) el('line', { x1: p.door[0], y1: p.door[1], x2: N[p.node][0], y2: N[p.node][1], stroke: 'var(--walk)', 'stroke-width': 8, 'stroke-linecap': 'round' }, pg) });
+         P.forEach(p => { if (p.door) [p.node, ...(p.extra || [])].forEach(n => el('line', { x1: p.door[0], y1: p.door[1], x2: N[n][0], y2: N[n][1], stroke: 'var(--walk)', 'stroke-width': 8, 'stroke-linecap': 'round' }, pg)) });
 
          // อาคาร
          const bg = $('blds');
@@ -715,6 +717,7 @@
             const short = p.name.replace('อาคาร ', 'อ.');
             const vertical = h > w * 1.6 && w < 90;
             const t = el('text', { x: cx, y: cy, class: 'lbl', 'font-size': Math.max(13, Math.min(24, (vertical ? h : w) / (w < 130 || vertical ? 4 : 6))), transform: vertical ? `rotate(-90 ${cx} ${cy})` : '' }, g);
+            if (p.fs) t.style.fontSize = p.fs + 'px';
             t.textContent = w < 130 && !vertical ? short : p.name;
          });
 
@@ -778,7 +781,7 @@
             if (!me) return { g: adj, key: null };
             // ฉายตำแหน่งลงทางเดินที่ใกล้ที่สุด
             let best = null;
-            const all = [...E, ...P.filter(p => p.door).map(p => ['d:' + p.id, p.node])];
+            const all = [...E, ...P.filter(p => p.door).map(p => [p.key, p.node])];
             all.forEach(([a, b]) => {
                const A = nodes[a], B = nodes[b], dx = B[0] - A[0], dy = B[1] - A[1], L = dx * dx + dy * dy; let t = L ? ((me.xy[0] - A[0]) * dx + (me.xy[1] - A[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
                const q = [A[0] + t * dx, A[1] + t * dy], d = d2(q, me.xy); if (!best || d < best.d) best = { a, b, q, d }
@@ -801,7 +804,7 @@
             const { g } = graphWithMe();
             const r = dijkstra(g, keyOf(f), keyOf(t));
             if (!r) { $('sum').classList.remove('on'); return }
-            const pts = r.path.map(k => nodes[k]);
+            const pts = r.path.filter((k, i, a) => !(k.startsWith('k:') && byId[k.slice(2)].extra?.includes(a[i === 0 ? 1 : i - 1]))).map(k => nodes[k]);
             if (f === 'me') pts.unshift(me.xy);
             const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L');
             $('route').setAttribute('d', d); $('routeBase').setAttribute('d', d);
