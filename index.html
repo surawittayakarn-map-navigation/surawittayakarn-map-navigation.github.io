@@ -546,6 +546,13 @@
       .rlbl { fill: #1b2a4a; font-weight: 700; paint-order: stroke; stroke: #ffffffcc; stroke-width: 5px; }
       .chat .log { background: var(--card); }
       .chat .chip { background: #fff; color: var(--band); border-color: #cfe1f7; }
+
+      /* ---------- ข่าวสาร ---------- */
+      .news .ni { padding: 10px 0; border-top: 1px solid var(--line); }
+      .news .ni:first-child { border-top: 0; padding-top: 0; }
+      .news .ni small { display: block; color: var(--mute); font-size: 13px; }
+      .news .ni p { margin: 4px 0 0; font-size: 15px; }
+      .news .ni a { color: var(--band); font-weight: 600; font-size: 14px; }
    </style>
 </head>
 
@@ -585,6 +592,11 @@
                <input id="askIn" type="text" placeholder="พิมพ์คำถาม เช่น ห้องน้ำอยู่ไหน" aria-label="พิมพ์คำถามถามทาง">
                <button class="btn pri" type="submit">ส่ง</button>
             </form>
+         </section>
+
+         <section class="news" id="news" hidden>
+            <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>ข่าวสาร</h2>
+            <div id="newsList"></div>
          </section>
 
          <section class="sum" id="sum" aria-live="polite">
@@ -658,7 +670,7 @@
             hm: [1140, 630], h4: [1085, 630], h3: [960, 630], h25: [850, 631], h2: [780, 632], h1: [660, 630], w1: [560, 598],
             fd: [960, 668], f0: [776, 705], f1: [776, 770], f2: [776, 880], s2: [776, 1000], s0: [490, 1000], s1: [530, 1000], s3: [950, 1000], s4: [1100, 1000],
             v1: [1075, 560], v15: [1062, 490], v2: [1070, 440], v3: [1020, 438],
-            l2: [660, 520], l3: [680, 440], l4: [685, 330], p1: [880, 442], hb: [935, 360], hE: [1112, 372], n4: [1375, 753], n84: [1320, 862], se: [1114, 1053], sn: [1085, 1000], w3: [1243, 668], t5: [498, 863], bt: [1597, 712],
+            l2: [660, 520], l3: [680, 440], l4: [685, 330], p1: [880, 442], hb: [935, 360], hE: [1112, 372], n4: [1375, 753], n84: [1320, 862], se: [1114, 1053], sn: [1085, 1000], w3: [1243, 668], t5: [498, 863], wv: [659, 786], wg: [659, 905], ws: [659, 1000], bt: [1597, 712],
             t1: [1380, 395], t2: [1552, 395], a1: [1380, 455], a2: [1552, 455],
             b1: [1380, 732], b2: [1545, 732], c1: [1370, 840], c2: [1530, 845], d1: [1320, 935], d2: [1520, 935], k1: [1400, 1035], k2: [1590, 1035]
          };
@@ -666,9 +678,9 @@
          const E = [
             ...MAIN.slice(1).map((n, i) => [MAIN[i], n]),
             ['r4', 'hm'], ['hm', 'h4'], ['h4', 'h3'], ['h3', 'h25'], ['h25', 'h2'], ['h2', 'h1'], ['h1', 'w1'], ['w1', 'gB'], ['h3', 'fd'],
-            ['h2', 'f0'], ['f0', 'f1'], ['f1', 'f2'], ['f2', 's2'], ['s0', 's1'], ['s1', 's2'], ['s2', 's3'], ['s3', 'sn'], ['sn', 's4'], ['s4', 'r8'],
+            ['h2', 'f0'], ['f0', 'f1'], ['f1', 'f2'], ['f2', 's2'], ['s0', 's1'], ['s1', 'ws'], ['ws', 's2'], ['s2', 's3'], ['s3', 'sn'], ['sn', 's4'], ['s4', 'r8'],
             ['h4', 'v1'], ['v1', 'v15'], ['v15', 'v2'], ['v2', 'v3'], ['v2', 'r3'],
-            ['h1', 'l2'], ['l2', 'l3'], ['l3', 'l4'], ['l3', 'p1'], ['p1', 'v3'], ['hE', 'r2'], ['b1', 'n4'], ['c1', 'n84'], ['se', 'rs'], ['t5', 's0'], ['bt', 'b2'], ['a2', 'b2'], ['r4', 'w3'],
+            ['h1', 'l2'], ['l2', 'l3'], ['l3', 'l4'], ['l3', 'p1'], ['p1', 'v3'], ['hE', 'r2'], ['b1', 'n4'], ['c1', 'n84'], ['se', 'rs'], ['t5', 's0'], ['h1', 'wv'], ['wv', 'wg'], ['wg', 'ws'], ['bt', 'b2'], ['a2', 'b2'], ['r4', 'w3'],
             ['r2', 't1'], ['t1', 't2'], ['r3', 'a1'], ['a1', 'a2'], ['a2', 't2'],
             ['r5', 'b1'], ['b1', 'b2'], ['b2', 'c2'], ['r6', 'c1'], ['c1', 'c2'], ['r85', 'k1'], ['k1', 'k2']
          ];
@@ -689,12 +701,12 @@
             { id: 'b10', name: 'อาคาร 1', cat: 'อาคาร', r: [[682, 450, 1025, 525]], c: '#b9675b', door: [1030, 490], node: 'v15' },
             { id: 'b11', name: 'อาคาร 7', cat: 'อาคาร', r: [[665, 528, 1040, 605]], c: '#3f80c4', door: [850, 608], node: 'h25' },
             { id: 'b12', name: 'หอประชุมศรีสุระ', cat: 'อาคาร', r: [[1095, 450, 1178, 615]], c: '#a9c6dc', door: [1136, 618], node: 'hm' },
-            { id: 'b13', name: 'โดมพละ', cat: 'อาคาร', r: [[650, 643, 772, 988]], c: '#f2d33d', door: [770, 880], node: 'f2' },
+            { id: 'b13', name: 'โดมพละ', cat: 'อาคาร', r: [[667, 643, 772, 988]], c: '#f2d33d', door: [770, 880], node: 'f2' },
             { id: 'b15', name: 'โรงอาหาร (อาคารศรีสุร)', cat: 'อาคาร', r: [[495, 265, 665, 365]], c: '#62686d', door: [668, 330], node: 'l4' },
             { id: 'b16', name: 'โรงอาหาร', cat: 'อาคาร', r: [[490, 367, 680, 450]], c: '#a9b9a6', door: [682, 420], node: 'l3' },
             { id: 'b17', name: 'โรงอาหาร', cat: 'อาคาร', r: [[492, 452, 655, 515], [462, 515, 655, 580]], c: '#9fb4b9', door: [658, 520], node: 'l2' },
             { id: 'b18', name: 'อาคารคหกรรม', cat: 'อาคาร', r: [[452, 608, 652, 748]], c: '#8fc7b9', door: [560, 605], node: 'w1' },
-            { id: 'b19', name: 'โรงยิม', cat: 'อาคาร', r: [[512, 825, 650, 985]], c: '#a8c8b0', door: [580, 988], node: 's1' },
+            { id: 'b19', name: 'โรงยิม', cat: 'อาคาร', r: [[512, 825, 650, 985]], c: '#a8c8b0', door: [580, 988], node: 's1', extra: ['wg'], sink: 1 },
             { id: 'b20', name: 'โรงจอดรถ', cat: 'อาคาร', r: [[1212, 270, 1545, 300]], c: '#aeb5bb', door: [1208, 290], node: 'r1' },
             { id: 'b21', name: 'อาคาร 111 ปี', cat: 'อาคาร', r: [[1557, 537, 1584, 700]], c: '#8a5a44', door: [1560, 702], node: 'b2' },
             { id: 'b22', name: 'อาคาร นาฏศิลป์เก่า', cat: 'อาคาร', r: [[1560, 385, 1605, 533]], c: '#b9cce0', door: [1562, 410], node: 't2' },
@@ -709,7 +721,7 @@
             { id: 'wc4', name: 'ห้องน้ำ', cat: 'สถานที่', info: 'อยู่ทางตะวันออกของอาคาร 84 ปี ปลายทางเดินฝั่งตะวันออก', r: [[1557, 850, 1594, 916]], c: '#5b9bd5', door: [1556, 870], node: 'c2', fs: 11 },
             { id: 'wc5', name: 'ห้องน้ำ', cat: 'สถานที่', info: 'อยู่เหนืออาคาร 100 ปี ข้างโรงยิม ฝั่งถนนสิรินธร', r: [[432, 840, 484, 886]], c: '#5b9bd5', door: [486, 863], node: 't5', fs: 11 },
             { id: 'wc6', name: 'ห้องน้ำ', cat: 'สถานที่', info: 'อยู่ด้านหลังอาคาร 111 ปี ติดรั้วฝั่งตะวันออก', r: [[1587, 560, 1608, 690]], c: '#5b9bd5', door: [1597, 692], node: 'bt', fs: 9 },
-            { id: 'volley', name: 'สนามวอลเลย์บอล', cat: 'สถานที่', info: 'อยู่เหนือโรงยิม ติดอาคารคหกรรม', r: [[442, 750, 652, 822]], c: '#a8c8b0', door: [482, 824], node: 't5' },
+            { id: 'volley', name: 'สนามวอลเลย์บอล', cat: 'สถานที่', info: 'อยู่เหนือโรงยิม ติดอาคารคหกรรม', r: [[442, 750, 652, 822]], c: '#a8c8b0', door: [482, 824], node: 't5', extra: ['wv'], sink: 1 },
             { id: 'council', name: 'ห้องสภานักเรียน', cat: 'สถานที่', info: 'อยู่ฝั่งตะวันออกระหว่างอาคาร 4 กับรั้ว ใต้อาคาร 111 ปี', r: [[1556, 722, 1600, 828]], c: '#f0a35e', door: [1555, 745], node: 'b2', fs: 10 },
             { id: 'field', name: 'สนามฟุตบอล', cat: 'สถานที่', info: 'สนามกลางโรงเรียน', r: [[778, 668, 1145, 958]], c: 'field', door: [960, 668], node: 'fd' },
             { id: 'park1', name: 'ลานจอดรถ (หน้าอาคาร 2)', cat: 'สถานที่', r: [[1290, 436, 1500, 458]], c: 'park', door: [1395, 455], node: 'a1' },
@@ -1047,7 +1059,7 @@
                [['ประตูหน้า', 'หน้าโรงเรียน', 'front gate', 'main gate'], ['gate-front']],
                [['ประตูหลัง', 'back gate'], ['gate-back']],
                [['ประตู', 'ทางออก', 'ทางเข้า', 'gate', 'exit', 'entrance'], ['gate-front', 'gate-back']],
-               [['สนามฟุตบอล', 'สนามบอล', 'สนาม', 'football', 'soccer', 'field'], ['field']],
+               [['สนามฟุตบอล', 'สนามบอล', 'ฟุตบอล', 'football', 'soccer'], ['field']],
                [['ลานจอดรถ', 'ที่จอดรถ', 'จอดรถ', 'parking', 'car park'], ['park1', 'park2']],
                [['โรงจอดรถ', 'จอดมอเตอร์ไซค์', 'จอดจักรยาน'], ['b8', 'b20']],
                [['หอประชุม', 'hall', 'auditorium'], ['b9', 'b12']],
@@ -1077,8 +1089,8 @@
                $('chips').innerHTML = list.map(q => `<button class="chip" type="button">${esc(q)}</button>`).join('');
             }
             const startChips = () => chips(en
-               ? ['Where is the toilet?', 'Canteen', 'Parking', 'From front gate to building 5']
-               : ['ห้องน้ำอยู่ไหน', 'ไปโรงอาหาร', 'ที่จอดรถ', 'จากประตูหน้าไปอาคาร 5', 'หอประชุมรวมน้ำใจ']);
+               ? ['Where is the toilet?', 'Canteen', 'Latest news', 'From front gate to building 5']
+               : ['ห้องน้ำอยู่ไหน', 'ไปโรงอาหาร', 'ข่าวล่าสุด', 'จากประตูหน้าไปอาคาร 5', 'หอประชุมรวมน้ำใจ']);
 
             // หาชื่อสถานที่ในประโยค: คืนค่า [{pos, ids}] เรียงตามตำแหน่งในประโยค
             function findPlaces(text) {
@@ -1121,6 +1133,54 @@
                b.onclick = () => $('mapWrap').scrollIntoView({ behavior: 'smooth' }); return b;
             };
 
+            // ---------- ข่าวสารและคำถามทั่วไป จาก Google Sheet ----------
+            // ใส่ลิงก์ Google Sheet ที่ "เผยแพร่ทางเว็บ" แบบ CSV ตรงนี้ (เว้นว่าง = ใช้ไฟล์ info.csv ในโฟลเดอร์เดียวกัน)
+            const SHEET_CSV_URL = '';
+            let FAQ = [], NEWS = [];
+            function parseCSV(text) {
+               const rows = []; let row = [], cell = '', q = false;
+               for (let i = 0; i < text.length; i++) {
+                  const c = text[i];
+                  if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++ } else q = false } else cell += c }
+                  else if (c === '"') q = true;
+                  else if (c === ',') { row.push(cell); cell = '' }
+                  else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = '' }
+                  else cell += c;
+               }
+               if (cell || row.length) { row.push(cell); rows.push(row) }
+               return rows.filter(r => r.some(x => x.trim()));
+            }
+            const safeLink = u => /^https?:\/\//i.test((u || '').trim()) ? u.trim() : '';
+            const moreLink = l => l ? `<br><a href="${esc(l)}" target="_blank" rel="noopener">${T('อ่านเพิ่มเติม', 'More')}</a>` : '';
+            function renderNews() {
+               const box = $('news'); if (!NEWS.length) { box.hidden = true; return }
+               box.hidden = false;
+               $('newsList').innerHTML = NEWS.slice(0, 5).map(n => `<article class="ni">${n.date ? `<small>${esc(n.date)}</small>` : ''}<b>${esc(n.title)}</b>${n.text ? `<p>${esc(n.text)}</p>` : ''}${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">อ่านเพิ่มเติม</a>` : ''}</article>`).join('');
+            }
+            async function loadInfo() {
+               try {
+                  const r = await fetch(SHEET_CSV_URL || 'info.csv', { cache: 'no-store' }); if (!r.ok) return;
+                  const [head = [], ...body] = parseCSV((await r.text()).replace(/^\uFEFF/, ''));
+                  const col = name => head.findIndex(h => h.trim() === name);
+                  const ci = { type: col('ประเภท'), keys: col('คำสำคัญ'), title: col('หัวข้อ'), text: col('รายละเอียด'), date: col('วันที่'), link: col('ลิงก์') };
+                  const g = (row, k) => ci[k] >= 0 ? (row[ci[k]] || '').trim() : '';
+                  for (const row of body) {
+                     const item = { title: g(row, 'title'), text: g(row, 'text'), date: g(row, 'date'), link: safeLink(g(row, 'link')), keys: g(row, 'keys').toLowerCase().split(/[,，]/).map(x => x.trim()).filter(Boolean) };
+                     if (!item.title && !item.text) continue;
+                     if (/ข่าว|news/i.test(g(row, 'type'))) NEWS.push(item); else FAQ.push(item);
+                  }
+               } catch (e) { }
+               renderNews();
+            }
+            loadInfo();
+            function faqAnswer(t, hasPlace) {
+               const f = FAQ.find(f => f.keys.some(k => t.includes(k)));
+               if (!f) return false;
+               if (hasPlace && !/กี่โมง|เวลา|เบอร์|โทร|เมื่อไร|เมื่อไหร่|ยังไง|อย่างไร|อะไร|ไหม|มั้ย|ราคา|ค่า|when|time|phone|how|what/.test(t)) return false;
+               say(`<b>${esc(f.title)}</b>${f.text ? '<br>' + esc(f.text) : ''}${moreLink(f.link)}`);
+               return true;
+            }
+
             function answer(q) {
                en = /[a-z]/i.test(q) && !/[\u0E00-\u0E7F]/.test(q);
                const t = q.toLowerCase().trim();
@@ -1131,8 +1191,14 @@
                }
                if (/ขอบคุณ|thank/.test(t)) { say(T('ยินดีครับ เดินทางปลอดภัยนะครับ', 'You\'re welcome. Have a good visit!')); return; }
                const hits = findPlaces(t);
+               if (/ข่าว|ประกาศ|กิจกรรม|news|announce/.test(t) && !hits.length) {
+                  if (NEWS.length) say(T('ข่าวล่าสุดครับ', 'Latest news:') + '<br>' + NEWS.slice(0, 3).map(n => `• <b>${esc(n.title)}</b>${n.date ? ` <small>(${esc(n.date)})</small>` : ''}${n.text ? '<br>' + esc(n.text) : ''}`).join('<br>'));
+                  else say(T('ตอนนี้ยังไม่มีข่าวประกาศครับ', 'There is no news yet.'));
+                  return;
+               }
+               if (faqAnswer(t, hits.length > 0)) return;
                if (!hits.length) {
-                  say(T('ขอโทษครับ ยังไม่รู้จักสถานที่นี้ ลองพิมพ์ชื่ออาคาร เช่น “อาคาร 3” หรือเลือกจากปุ่มด้านล่าง', 'Sorry, I don\'t know that place yet. Try a building name like “building 3”, or tap a button below.'));
+                  say(T('ขอโทษครับ ยังไม่มีข้อมูลเรื่องนี้ ลองพิมพ์ชื่อสถานที่ เช่น “อาคาร 3” ถามเรื่องข่าวสาร หรือเลือกจากปุ่มด้านล่าง', 'Sorry, I don\'t have information on that yet. Try a place like “building 3”, ask for the news, or tap a button below.'));
                   startChips(); return;
                }
                let f = from.value || 'gate-front', dest;
@@ -1162,7 +1228,7 @@
                const c = e.target.closest('.chip'); if (!c) return;
                say(c.textContent, 'me'); answer(c.textContent);
             });
-            say('สวัสดีครับ ถามทางได้เลย เช่น “ห้องน้ำอยู่ไหน” หรือ “จากประตูหน้าไปอาคาร 5”<br><small>You can also ask in English.</small>');
+            say('สวัสดีครับ ถามได้เลย ทั้งทางไปสถานที่ในโรงเรียน เช่น “ห้องน้ำอยู่ไหน” และข่าวสารหรือเรื่องทั่วไปของโรงเรียน<br><small>You can also ask in English.</small>');
             startChips();
          }
          route();
