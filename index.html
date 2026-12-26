@@ -486,6 +486,20 @@
             opacity: 0
          }
       }
+
+      /* ---------- แชตบอตถามทาง ---------- */
+      .chat .log { display: grid; gap: 8px; max-height: 300px; overflow: auto; padding: 10px; background: var(--card); border-radius: 12px; }
+      .chat .m { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.45; }
+      .chat .m.bot { background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+      .chat .m.me { justify-self: end; background: var(--band); color: #fff; border-bottom-right-radius: 4px; }
+      .chat .m b { color: var(--accent); }
+      .chat .m.me b { color: #fff; }
+      .chat .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+      .chat .chip { min-height: 40px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 14px; }
+      .chat .chip:hover { border-color: var(--accent); }
+      .chat form { display: flex; gap: 8px; }
+      .chat form input { flex: 1; min-height: 46px; font-size: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+      .chat .see { margin-top: 6px; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--accent); background: none; color: var(--accent); cursor: pointer; font-weight: 600; }
    </style>
 </head>
 
@@ -510,6 +524,16 @@
                <select id="to" aria-label="จุดหมายปลายทาง"></select>
             </div>
             <p class="msg" id="gpsMsg" style="margin-top:8px"></p>
+         </section>
+
+         <section class="chat" id="chat">
+            <h2>ถามทาง</h2>
+            <div class="log" id="log" aria-live="polite"></div>
+            <div class="chips" id="chips"></div>
+            <form id="ask" autocomplete="off">
+               <input id="askIn" type="text" placeholder="พิมพ์คำถาม เช่น ห้องน้ำอยู่ไหน" aria-label="พิมพ์คำถามถามทาง">
+               <button class="btn pri" type="submit">ส่ง</button>
+            </form>
          </section>
 
          <section class="sum" id="sum" aria-live="polite">
@@ -953,6 +977,131 @@
          }
          if (!fromHash()) { try { const s = JSON.parse(localStorage.getItem('swk-route') || 'null'); if (s && byId[s.t]) { if (byId[s.f]) from.value = s.f; to.value = s.t } } catch (e) { } }
          addEventListener('hashchange', () => { fromHash(); route() });
+
+         // ---------- แชตบอตถามทาง (ทำงานในเบราว์เซอร์ ไม่ส่งข้อมูลออกไปไหน) ----------
+         {
+            // คำที่ผู้ใช้พิมพ์ → รหัสสถานที่ (มีหลายที่ = เลือกที่ใกล้จุดเริ่มต้นที่สุด)
+            const ALIAS = [
+               [['ห้องน้ำ', 'สุขา', 'ส้วม', 'toilet', 'restroom', 'bathroom', 'wc'], ['wc1']],
+               [['โรงอาหาร', 'กินข้าว', 'ร้านอาหาร', 'อาหาร', 'canteen', 'cafeteria', 'food', 'lunch'], ['b15', 'b16', 'b17']],
+               [['ประตูหน้า', 'หน้าโรงเรียน', 'front gate', 'main gate'], ['gate-front']],
+               [['ประตูหลัง', 'back gate'], ['gate-back']],
+               [['ประตู', 'ทางออก', 'ทางเข้า', 'gate', 'exit', 'entrance'], ['gate-front', 'gate-back']],
+               [['สนามฟุตบอล', 'สนามบอล', 'สนาม', 'football', 'soccer', 'field'], ['field']],
+               [['ลานจอดรถ', 'ที่จอดรถ', 'จอดรถ', 'parking', 'car park'], ['park1', 'park2']],
+               [['โรงจอดรถ', 'จอดมอเตอร์ไซค์', 'จอดจักรยาน'], ['b8', 'b20']],
+               [['หอประชุม', 'hall', 'auditorium'], ['b9', 'b12']],
+               [['โรงยิม', 'ยิม', 'gym'], ['b19']],
+               [['โดมพละ', 'พละ', 'pe'], ['b13']],
+               [['ดนตรี', 'music'], ['b24']],
+               [['นาฏศิลป์', 'รำไทย', 'dance'], ['b22']],
+               [['คหกรรม'], ['b18']],
+               [['มารยาท'], ['b26']],
+               [['stadium', 'สเตเดียม'], ['b25']],
+            ];
+            const log = $('log'), inp = $('askIn');
+            let en = false;
+            const T = (th, eng) => en ? eng : th;
+            const nm = id => id === 'me' ? T('ตำแหน่งของคุณ', 'your location') : byId[id].name;
+
+            function say(html, who = 'bot', extra) {
+               const d = document.createElement('div'); d.className = 'm ' + who;
+               if (who === 'me') d.textContent = html; else d.innerHTML = html;
+               if (extra) d.appendChild(extra);
+               log.appendChild(d); log.scrollTop = log.scrollHeight;
+            }
+            function chips(list) {
+               $('chips').innerHTML = list.map(q => `<button class="chip" type="button">${esc(q)}</button>`).join('');
+            }
+            const startChips = () => chips(en
+               ? ['Where is the toilet?', 'Canteen', 'Parking', 'From front gate to building 5']
+               : ['ห้องน้ำอยู่ไหน', 'ไปโรงอาหาร', 'ที่จอดรถ', 'จากประตูหน้าไปอาคาร 5', 'หอประชุมรวมน้ำใจ']);
+
+            // หาชื่อสถานที่ในประโยค: คืนค่า [{pos, ids}] เรียงตามตำแหน่งในประโยค
+            function findPlaces(text) {
+               const t = text.toLowerCase(), hits = [];
+               const used = new Array(t.length).fill(false);
+               const take = (pos, len, ids) => {
+                  for (let i = pos; i < pos + len; i++) if (used[i]) return;
+                  for (let i = pos; i < pos + len; i++) used[i] = true;
+                  hits.push({ pos, ids });
+               };
+               // อาคาร/ตึก + เลข เช่น อาคาร 3, ตึก 84 ปี, building 5
+               for (const m of t.matchAll(/(?:อาคาร|ตึก|อ\.|building|bldg)\s*(\d+)\s*(ปี)?/g)) {
+                  const name = 'อาคาร ' + m[1] + (m[2] ? ' ปี' : (P.some(p => p.name === 'อาคาร ' + m[1] + ' ปี') && !P.some(p => p.name === 'อาคาร ' + m[1]) ? ' ปี' : ''));
+                  const p = P.find(p => p.name === name);
+                  if (p) take(m.index, m[0].length, [p.id]);
+               }
+               // ชื่อเต็มของสถานที่ (ยาวก่อน)
+               // ชื่อซ้ำกัน (เช่น โรงอาหาร 3 แห่ง) รวมเป็นกลุ่มเดียว
+               const groups = {};
+               for (const p of P) for (const n of new Set([p.name.toLowerCase(), p.name.toLowerCase().replace(/\s*\(.*\)$/, '')])) if (n.length > 2) (groups[n] ??= []).push(p.id);
+               for (const n of Object.keys(groups).sort((a, b) => b.length - a.length)) { let i = t.indexOf(n); while (i >= 0) { take(i, n.length, groups[n]); i = t.indexOf(n, i + 1) } }
+               // คำเรียกทั่วไป
+               const al = ALIAS.flatMap(([ws, ids]) => ws.map(w => [w, ids])).sort((a, b) => b[0].length - a[0].length);
+               for (const [w, ids] of al) {
+                  const re = /^[a-z ]+$/.test(w) ? new RegExp('\\b' + w + '\\b', 'g') : null;
+                  if (re) { for (const m of t.matchAll(re)) take(m.index, w.length, ids) }
+                  else { let i = t.indexOf(w); while (i >= 0) { take(i, w.length, ids); i = t.indexOf(w, i + 1) } }
+               }
+               return hits.sort((a, b) => a.pos - b.pos);
+            }
+            // เลือกที่ใกล้ที่สุดจากจุดเริ่มต้น
+            function nearest(ids, fromId) {
+               if (ids.length === 1) return ids[0];
+               const { g } = graphWithMe(); let best = ids[0], bl = Infinity;
+               for (const id of ids) { if (id === fromId) continue; const r = dijkstra(g, keyOf(fromId), keyOf(id)); if (r && r.len < bl) { bl = r.len; best = id } }
+               return best;
+            }
+            const seeBtn = () => {
+               const b = document.createElement('button'); b.type = 'button'; b.className = 'see'; b.textContent = T('ดูเส้นทางบนแผนที่', 'Show on map');
+               b.onclick = () => $('mapWrap').scrollIntoView({ behavior: 'smooth' }); return b;
+            };
+
+            function answer(q) {
+               en = /[a-z]/i.test(q) && !/[\u0E00-\u0E7F]/.test(q);
+               const t = q.toLowerCase().trim();
+               if (/^(สวัสดี|หวัดดี|hello|hi|hey)(?![a-z])|ช่วย|help|ทำอะไรได้/.test(t) && !findPlaces(t).length) {
+                  say(T('สวัสดีครับ ผมช่วยบอกทางในโรงเรียนสุรวิทยาคารได้ พิมพ์ชื่อสถานที่ที่จะไป เช่น <b>ห้องน้ำ</b> <b>โรงอาหาร</b> หรือ <b>อาคาร 5</b> ถ้าไม่ได้อยู่ที่ประตูหน้า บอกจุดเริ่มด้วย เช่น “จากโรงยิมไปอาคาร 1”',
+                     'Hello! I can give walking directions inside Surawittayakarn School. Type where you want to go, e.g. <b>toilet</b>, <b>canteen</b> or <b>building 5</b>. To start somewhere other than the front gate, say e.g. “from gym to building 1”.'));
+                  startChips(); return;
+               }
+               if (/ขอบคุณ|thank/.test(t)) { say(T('ยินดีครับ เดินทางปลอดภัยนะครับ', 'You\'re welcome. Have a good visit!')); return; }
+               const hits = findPlaces(t);
+               if (!hits.length) {
+                  say(T('ขอโทษครับ ยังไม่รู้จักสถานที่นี้ ลองพิมพ์ชื่ออาคาร เช่น “อาคาร 3” หรือเลือกจากปุ่มด้านล่าง', 'Sorry, I don\'t know that place yet. Try a building name like “building 3”, or tap a button below.'));
+                  startChips(); return;
+               }
+               let f = from.value || 'gate-front', dest;
+               if (hits.length >= 2) {
+                  f = nearest(hits[0].ids, f); dest = nearest(hits[hits.length - 1].ids, f);
+               } else if (hits.length === 1 && /^(ตอนนี้)?(อยู่ที่|i'?m at)/.test(t)) {
+                  from.value = hits[0].ids[0]; route();
+                  say(T(`ตั้งจุดเริ่มต้นเป็น <b>${esc(nm(from.value))}</b> แล้ว จะไปที่ไหนครับ`, `Starting point set to <b>${esc(nm(from.value))}</b>. Where would you like to go?`)); return;
+               } else {
+                  dest = nearest(hits[0].ids, f);
+               }
+               if (dest === f) { say(T(`ตอนนี้จุดเริ่มต้นคือ <b>${esc(nm(f))}</b> อยู่แล้วครับ จะไปที่ไหนต่อ`, `You're already at <b>${esc(nm(f))}</b>. Where to next?`)); return; }
+               from.value = f; to.value = dest; route();
+               const dist = $('dist').textContent, min = $('time').textContent;
+               const info = byId[dest].info ? `<br>${esc(byId[dest].info)}` : '';
+               const many = hits[hits.length - 1].ids.length > 1 ? T(' (ที่ใกล้ที่สุด)', ' (the nearest one)') : '';
+               say(T(`ไป <b>${esc(nm(dest))}</b>${many} จาก${esc(nm(f))}<br>เดินประมาณ <b>${dist} เมตร</b> ราว ${min} นาที ตามเส้นสีชมพูบนแผนที่${info}`,
+                  `To <b>${esc(nm(dest))}</b>${many} from ${esc(nm(f))}:<br>about <b>${dist} m</b>, a ${min}-minute walk. Follow the pink line on the map.${info}`), 'bot', innerWidth < 900 ? seeBtn() : null);
+               chips(en ? ['Toilet', 'Canteen', 'Front gate'] : ['ห้องน้ำ', 'โรงอาหาร', 'กลับประตูหน้า']);
+            }
+
+            $('ask').addEventListener('submit', e => {
+               e.preventDefault(); const q = inp.value.trim(); if (!q) return;
+               say(q, 'me'); inp.value = ''; answer(q);
+            });
+            $('chips').addEventListener('click', e => {
+               const c = e.target.closest('.chip'); if (!c) return;
+               say(c.textContent, 'me'); answer(c.textContent);
+            });
+            say('สวัสดีครับ ถามทางได้เลย เช่น “ห้องน้ำอยู่ไหน” หรือ “จากประตูหน้าไปอาคาร 5”<br><small>You can also ask in English.</small>');
+            startChips();
+         }
          route();
       }
    </script>
