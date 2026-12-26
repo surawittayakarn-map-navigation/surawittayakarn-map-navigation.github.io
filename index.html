@@ -1029,32 +1029,6 @@
          if (!fromHash()) { try { const s = JSON.parse(localStorage.getItem('swk-route') || 'null'); if (s && byId[s.t]) { if (byId[s.f]) from.value = s.f; to.value = s.t } } catch (e) { } }
          addEventListener('hashchange', () => { fromHash(); route() });
 
-         // ---------- ต้นไม้ตกแต่งบนสนามหญ้า (วางเฉพาะที่ว่าง ไม่ทับอาคาร ทางเดิน หรือถนน) ----------
-         {
-            const tg = el('g', { id: 'trees', 'pointer-events': 'none' }); $('m').insertBefore(tg, $('blds'));
-            const segs = [...E.map(([a, b]) => [N[a], N[b]]), ...P.filter(p => p.door).flatMap(p => [p.node, ...(p.extra || [])].map(n => [p.door, N[n]]))];
-            const roads = [[[425, 150], [358, 1250], 46], [[300, 204], [1700, 268], 38], [[300, 1136], [1700, 1188], 70], [[1626, 150], [1630, 1250], 30]];
-            const dseg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) };
-            const boxes = [...P.filter(p => p.r).flatMap(p => p.r), [760, 270, 1000, 445], [585, 1022, 1030, 1105]];
-            let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-            const free = (p, r) => {
-               if (boxes.some(([x1, y1, x2, y2]) => p[0] > x1 - r - 4 && p[0] < x2 + r + 4 && p[1] > y1 - r - 4 && p[1] < y2 + r + 4)) return false;
-               if (segs.some(([a, b]) => dseg(p, a, b) < r + 10)) return false;
-               if (roads.some(([a, b, w]) => dseg(p, a, b) < w / 2 + r + 4)) return false;
-               const onWall = wall.some((a, i) => dseg(p, a, wall[(i + 1) % 4]) < r + 3);
-               return !onWall;
-            };
-            const tree = (x, y, r) => {
-               el('circle', { cx: x + 3, cy: y + 4, r, fill: '#2f5d2a', opacity: .25 }, tg);
-               el('circle', { cx: x, cy: y, r, fill: '#3f8f3a' }, tg);
-               el('circle', { cx: x - r * .3, cy: y - r * .3, r: r * .55, fill: '#6cc25c' }, tg);
-            };
-            for (let y = 120; y < 1300; y += 34) for (let x = 250; x < 1760; x += 34) {
-               const p = [x + (rnd() - .5) * 22, y + (rnd() - .5) * 22], r = 9 + rnd() * 6;
-               const inLot = inside(p, wall);
-               if (rnd() < (inLot ? .5 : .32) && free(p, r)) tree(p[0], p[1], r);
-            }
-         }
 
          // ---------- แชตบอตถามทาง (ทำงานในเบราว์เซอร์ ไม่ส่งข้อมูลออกไปไหน) ----------
          {
