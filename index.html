@@ -500,14 +500,64 @@
       .chat form { display: flex; gap: 8px; }
       .chat form input { flex: 1; min-height: 46px; font-size: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
       .chat .see { margin-top: 6px; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--accent); background: none; color: var(--accent); cursor: pointer; font-weight: 600; }
+
+      /* ---------- ธีมใหม่: ฟ้า-ขาว สว่าง (ตามภาพตัวอย่าง) ---------- */
+      :root, :root[data-theme=dark], :root[data-theme=light] {
+         color-scheme: light;
+         --bg: #ffffff; --ink: #1b2a4a; --mute: #5a6b85; --band: #1f4fa8; --accent: #e5007d;
+         --line: #d6e4f5; --card: #f2f8ff; --sky: #e6f2fd;
+         --out: #cfe9c2; --lot: #a9d98c; --road: #545b63; --roadEdge: #3e444b; --walk: #eef2f5;
+         --field: #4fae4a; --water: #3d8fe0; --wall: #e5007d;
+      }
+      body { background: linear-gradient(180deg, #dff0ff 0%, #eaf5ff 40%, #f4f9ff 100%); }
+      header { position: relative; overflow: hidden; background: linear-gradient(100deg, #d7ecff 0%, #eef7ff 55%, #cfe6fb 100%); color: var(--ink); padding: 18px 22px; display: flex; align-items: center; gap: 16px; min-height: 104px; }
+      header .logo { flex: none; width: 58px; height: 58px; border-radius: 50%; background: var(--band); display: grid; place-items: center; box-shadow: 0 4px 12px #1f4fa833; }
+      header .logo svg { width: 30px; height: 30px; }
+      header .ttl { border-left: 3px solid var(--band); padding-left: 16px; position: relative; z-index: 1; }
+      header h1 { color: var(--band); font-size: clamp(24px, 4.2vw, 40px); }
+      header p { color: var(--ink); opacity: .9; font-size: 15px; }
+      header .art { position: absolute; right: 0; top: 0; bottom: 0; width: min(46%, 560px); background: url(img/header-3d.jpg) center 40% / cover; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); mask-image: linear-gradient(90deg, transparent 0%, #000 35%); opacity: .95; }
+      header .trail { position: absolute; left: 52%; top: 22px; width: 190px; height: 60px; z-index: 1; }
+      @media (max-width: 700px) { header .art { width: 55%; opacity: .45 } header .trail { display: none } header .logo { width: 46px; height: 46px } }
+      .panel { background: transparent; gap: 14px; }
+      @media (min-width: 900px) { .panel { border-right: 0 } }
+      .panel > section, .panel > details, .panel > p.msg { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: 0 4px 16px #1f4fa814; }
+      .panel > section.sum { background: var(--band); border: 0; }
+      .panel > p.msg { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); }
+      .panel > p.msg::before { content: "i"; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--band); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+      .dot { width: 34px; height: 34px; font-size: 16px; }
+      .dot.a { background: #2a73e8; }
+      select, input[type=search], .chat form input { background: #f6faff; border-color: var(--line); border-radius: 14px; }
+      .btn { background: #e8f2ff; border-color: #cfe1f7; color: var(--band); border-radius: 14px; display: inline-flex; align-items: center; gap: 6px; }
+      .btn .ic { width: 18px; height: 18px; flex: none; }
+      .btn.pri { color: #fff; }
+      h2 { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+      h2 .ic { width: 24px; height: 24px; color: var(--band); }
+      .item { border-color: #e6eef8; border-radius: 12px; }
+      .item i { width: 22px; height: 22px; border-radius: 6px; border: 0; }
+      .item small { margin-left: auto; background: #e8f2ff; color: var(--band); padding: 2px 10px; border-radius: 10px; font-weight: 600; }
+      .map { background: transparent; padding: 0; }
+      @media (min-width: 900px) { .map { margin: 14px 14px 14px 0; } }
+      @media (max-width: 899px) { .map { margin: 10px 12px 0; } }
+      .map svg#m { border-radius: 22px; background: var(--out); box-shadow: 0 6px 24px #1f4fa822; border: 6px solid #fff; }
+      .zoom button { background: #fff; color: var(--band); border-color: var(--line); border-radius: 14px; }
+      .bld rect { filter: saturate(1.45) brightness(1.04); stroke: #0002; }
+      .rlbl { fill: #1b2a4a; font-weight: 700; paint-order: stroke; stroke: #ffffffcc; stroke-width: 5px; }
+      .chat .log { background: var(--card); }
+      .chat .chip { background: #fff; color: var(--band); border-color: #cfe1f7; }
    </style>
 </head>
 
 <body>
    <div class="app">
       <header>
-         <h1>แผนที่โรงเรียนสุรวิทยาคาร</h1>
-         <p>เลือกจุดที่คุณอยู่และที่ที่จะไป แล้วเดินตามเส้นสีชมพู</p>
+         <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 22s-7.5-6.6-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22z"/><circle cx="12" cy="9.8" r="3" fill="#1f4fa8"/></svg></div>
+         <div class="ttl">
+            <h1>แผนที่โรงเรียนสุรวิทยาคาร</h1>
+            <p>เลือกจุดที่คุณอยู่และที่ที่จะไป แล้วเดินตามเส้นสีชมพู</p>
+         </div>
+         <svg class="trail" viewBox="0 0 190 60" aria-hidden="true"><path d="M2 40 C40 20 60 58 100 40 S150 18 188 30" fill="none" stroke="#e5007d" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/><g transform="translate(104 2)"><path d="M10 34S0 24 0 14a10 10 0 0 1 20 0C20 24 10 34 10 34z" fill="#e5007d"/><circle cx="10" cy="13.5" r="4" fill="#fff"/></g></svg>
+         <div class="art" aria-hidden="true"></div>
       </header>
 
       <aside class="panel">
@@ -517,8 +567,8 @@
                <select id="from" aria-label="จุดเริ่มต้น"></select>
                <span></span>
                <div class="row">
-                  <button class="btn" id="gps" type="button">ใช้ตำแหน่งปัจจุบัน (GPS)</button>
-                  <button class="btn" id="swap" type="button" aria-label="สลับจุดเริ่มต้นกับปลายทาง">สลับ ⇅</button>
+                  <button class="btn" id="gps" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>ใช้ตำแหน่งปัจจุบัน (GPS)</button>
+                  <button class="btn" id="swap" type="button" aria-label="สลับจุดเริ่มต้นกับปลายทาง"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>สลับ</button>
                </div>
                <span class="dot b">B</span>
                <select id="to" aria-label="จุดหมายปลายทาง"></select>
@@ -527,7 +577,7 @@
          </section>
 
          <section class="chat" id="chat">
-            <h2>ถามทาง</h2>
+            <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5" stroke-linecap="round"/></svg>ถามทาง</h2>
             <div class="log" id="log" aria-live="polite"></div>
             <div class="chips" id="chips"></div>
             <form id="ask" autocomplete="off">
@@ -545,7 +595,7 @@
          </section>
 
          <section>
-            <h2>สถานที่ในโรงเรียน</h2>
+            <h2><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 8l10 5 8-4v6h2V8z"/><path d="M6 12.2V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.8l-6 3z"/></svg>สถานที่ในโรงเรียน</h2>
             <input type="search" id="q" placeholder="ค้นหาอาคาร เช่น อาคาร 3" aria-label="ค้นหาสถานที่"
                style="margin-bottom:8px">
             <div class="list" id="list"></div>
@@ -771,7 +821,7 @@
          {
             const c = [103.4991, 14.88], a = toXY(c[0], c[1]), b = toXY(c[0], c[1] + 0.0004), ang = Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
             const g = el('g', { transform: `translate(1585 1210) rotate(${ang})` }, $('overlay'));
-            el('circle', { r: 24, fill: 'var(--bg)', stroke: 'var(--roadEdge)', 'stroke-width': 2 }, g);
+            el('circle', { r: 26, fill: '#1b2a4a', stroke: '#fff', 'stroke-width': 3 }, g);
             el('path', { d: 'M0,-18 L7,4 L0,0 L-7,4Z', fill: 'var(--accent)' }, g);
             const t = el('text', { y: 12, class: 'lbl', 'font-size': 13, style: 'stroke:none;fill:var(--ink)' }, g); t.textContent = 'N';
             const s = el('g', { transform: 'translate(400 1212)' }, $('overlay')); const px = 50 / M_PER_PX;
@@ -978,6 +1028,33 @@
          }
          if (!fromHash()) { try { const s = JSON.parse(localStorage.getItem('swk-route') || 'null'); if (s && byId[s.t]) { if (byId[s.f]) from.value = s.f; to.value = s.t } } catch (e) { } }
          addEventListener('hashchange', () => { fromHash(); route() });
+
+         // ---------- ต้นไม้ตกแต่งบนสนามหญ้า (วางเฉพาะที่ว่าง ไม่ทับอาคาร ทางเดิน หรือถนน) ----------
+         {
+            const tg = el('g', { id: 'trees', 'pointer-events': 'none' }); $('m').insertBefore(tg, $('blds'));
+            const segs = [...E.map(([a, b]) => [N[a], N[b]]), ...P.filter(p => p.door).flatMap(p => [p.node, ...(p.extra || [])].map(n => [p.door, N[n]]))];
+            const roads = [[[425, 150], [358, 1250], 46], [[300, 204], [1700, 268], 38], [[300, 1136], [1700, 1188], 70], [[1626, 150], [1630, 1250], 30]];
+            const dseg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) };
+            const boxes = [...P.filter(p => p.r).flatMap(p => p.r), [760, 270, 1000, 445], [585, 1022, 1030, 1105]];
+            let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            const free = (p, r) => {
+               if (boxes.some(([x1, y1, x2, y2]) => p[0] > x1 - r - 4 && p[0] < x2 + r + 4 && p[1] > y1 - r - 4 && p[1] < y2 + r + 4)) return false;
+               if (segs.some(([a, b]) => dseg(p, a, b) < r + 10)) return false;
+               if (roads.some(([a, b, w]) => dseg(p, a, b) < w / 2 + r + 4)) return false;
+               const onWall = wall.some((a, i) => dseg(p, a, wall[(i + 1) % 4]) < r + 3);
+               return !onWall;
+            };
+            const tree = (x, y, r) => {
+               el('circle', { cx: x + 3, cy: y + 4, r, fill: '#2f5d2a', opacity: .25 }, tg);
+               el('circle', { cx: x, cy: y, r, fill: '#3f8f3a' }, tg);
+               el('circle', { cx: x - r * .3, cy: y - r * .3, r: r * .55, fill: '#6cc25c' }, tg);
+            };
+            for (let y = 120; y < 1300; y += 34) for (let x = 250; x < 1760; x += 34) {
+               const p = [x + (rnd() - .5) * 22, y + (rnd() - .5) * 22], r = 9 + rnd() * 6;
+               const inLot = inside(p, wall);
+               if (rnd() < (inLot ? .5 : .32) && free(p, r)) tree(p[0], p[1], r);
+            }
+         }
 
          // ---------- แชตบอตถามทาง (ทำงานในเบราว์เซอร์ ไม่ส่งข้อมูลออกไปไหน) ----------
          {
